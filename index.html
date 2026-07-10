@@ -190,7 +190,7 @@ body.light .theme-toggle .knob{left:26px;}
 }
 .mini-btn:hover{color:var(--blue); border-color:var(--blue);}
 
-.start-row{display:flex; justify-content:center; margin-top:36px;}
+.start-row{display:flex; justify-content:center; margin-top:36px; gap:12px; flex-wrap:wrap;}
 .btn-start{
   font-size:16px; padding:18px 46px; border-radius:16px;
 }
@@ -208,6 +208,14 @@ body.light .theme-toggle .knob{left:26px;}
   text-align:center; padding-bottom:6px; border-bottom:1px dashed var(--border);
 }
 .col-title.final-title{color:var(--yellow);}
+.col-title.upper-title{color:var(--blue);}
+.col-title.lower-title{color:var(--red);}
+.bracket-zone{margin-bottom:40px;}
+.bracket-zone-head{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+.bracket-zone-head h3{font-size:16px; font-weight:700;}
+.bracket-zone-head span{font-size:12px; color:var(--text-dim);}
+.bracket-toggle{display:flex; gap:8px;}
+.bracket-toggle .chip{flex:1; text-align:center;}
 .match{
   background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden;
   box-shadow:var(--shadow); transition:.3s ease; opacity:.55;
@@ -236,6 +244,24 @@ body.light .theme-toggle .knob{left:26px;}
   font-size:11px; font-weight:700; color:#fff; background-size:cover; background-position:center;
 }
 .team-row .row-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.row-score{
+  font-size:13px; font-weight:700; color:var(--text-dim); min-width:22px; text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.team-row.winner .row-score{color:var(--green);}
+.team-row.loser .row-score{opacity:.7;}
+.score-row{
+  display:flex; align-items:flex-end; justify-content:center; gap:14px;
+  margin-bottom:18px; padding:14px; background:var(--bg); border-radius:10px; border:1px solid var(--border);
+}
+.score-team{flex:1; text-align:center;}
+.score-team label{display:block; font-size:11px; color:var(--text-dim); margin-bottom:6px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.score-team input{
+  width:100%; background:var(--card); border:1px solid var(--border); color:var(--text);
+  padding:10px; border-radius:8px; font-size:20px; font-weight:700; text-align:center; outline:none;
+}
+.score-team input:focus{border-color:var(--blue);}
+.score-sep{font-size:18px; font-weight:700; color:var(--text-dim); padding-bottom:10px;}
 .team-row.tbd{color:var(--text-dim); font-style:italic; font-weight:500;}
 .team-row.bye-row{color:var(--text-dim); font-style:italic;}
 .team-row.winner{color:var(--green);}
@@ -397,16 +423,30 @@ footer{text-align:center; padding:40px 20px 60px; color:var(--text-dim); font-si
 
   <div class="start-row">
     <button class="btn btn-primary btn-start" id="startBtn" disabled>🏆 Iniciar Torneio</button>
+    <button class="btn btn-ghost" id="reshuffleBtnPre" style="display:none;">🎲 Sortear novamente a tabela</button>
   </div>
   <p class="locked-note" id="startNote">Configure o torneio para começar.</p>
 
-  <div id="bracketSection" style="display:none; margin-top:56px;">
+    <div id="bracketSection" style="display:none; margin-top:56px;">
     <div class="section-head">
       <div>
         <span class="tag">Chave</span>
         <h2>Chave do torneio</h2>
-        <p>Clique em uma equipe para declará-la vencedora da partida</p>
+        <p id="bracketSectionDesc">Clique em uma equipe para declará-la vencedora da partida</p>
       </div>
+      <button class="btn btn-ghost" id="reshuffleBtn" style="display:none;">🎲 Sortear novamente a tabela</button>
+    </div>
+    <div id="upperBracketZone" class="bracket-zone" style="display:none;">
+      <div class="bracket-zone-head"><h3>Chave Superior</h3><span>Vencedores avançam · Perdedores descem para a lower</span></div>
+      <div class="bracket-scroll" id="upperBracketScroll"></div>
+    </div>
+    <div id="lowerBracketZone" class="bracket-zone" style="display:none;">
+      <div class="bracket-zone-head"><h3>Chave Inferior (Lower)</h3><span>Segunda chance — quem perde aqui está eliminado</span></div>
+      <div class="bracket-scroll" id="lowerBracketScroll"></div>
+    </div>
+    <div id="grandFinalZone" class="bracket-zone" style="display:none;">
+      <div class="bracket-zone-head"><h3>Grande Final</h3><span>Campeão da upper vs campeão da lower</span></div>
+      <div class="bracket-scroll" id="grandFinalScroll"></div>
     </div>
     <div class="bracket-scroll" id="bracketScroll"></div>
   </div>
@@ -431,6 +471,10 @@ footer{text-align:center; padding:40px 20px 60px; color:var(--text-dim); font-si
     <div class="slot-card" style="min-height:auto; align-items:flex-start; text-align:left;">
       <strong>Eliminação simples</strong>
       <p style="font-size:13px; color:var(--text-dim);">Quem perde uma partida está eliminado. Vencedores avançam até a grande final.</p>
+    </div>
+    <div class="slot-card" style="min-height:auto; align-items:flex-start; text-align:left;">
+      <strong>Tabela lower (opcional)</strong>
+      <p style="font-size:13px; color:var(--text-dim);">Ative o double elimination: perdedores da chave superior caem na lower e podem chegar à grande final.</p>
     </div>
     <div class="slot-card" style="min-height:auto; align-items:flex-start; text-align:left;">
       <strong>Progresso automático</strong>
@@ -467,6 +511,14 @@ footer{text-align:center; padding:40px 20px 60px; color:var(--text-dim); font-si
         <button type="button" class="chip" data-count="32">32</button>
       </div>
       <div class="field-hint" id="byeHint"></div>
+    </div>
+    <div class="field">
+      <label>Tabela lower (chave inferior)</label>
+      <div class="bracket-toggle" id="lowerBracketToggle">
+        <button type="button" class="chip" data-lower="0">Não — eliminação simples</button>
+        <button type="button" class="chip" data-lower="1">Sim — double elimination</button>
+      </div>
+      <div class="field-hint" id="lowerHint">Com tabela lower, quem perde na chave superior ganha uma segunda chance na chave inferior.</div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="setupCancel">Cancelar</button>
@@ -506,6 +558,17 @@ footer{text-align:center; padding:40px 20px 60px; color:var(--text-dim); font-si
   <div class="modal-box">
     <h3>Confirmar resultado</h3>
     <p class="confirm-text" id="confirmText">Deseja realmente declarar <b>TIME</b> como vencedor?</p>
+    <div class="score-row" id="confirmScoreRow">
+      <div class="score-team">
+        <label id="scoreLabelA">Equipe A</label>
+        <input type="number" id="scoreInputA" min="0" max="99" value="0" inputmode="numeric">
+      </div>
+      <span class="score-sep">×</span>
+      <div class="score-team">
+        <label id="scoreLabelB">Equipe B</label>
+        <input type="number" id="scoreInputB" min="0" max="99" value="0" inputmode="numeric">
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="confirmCancel">Cancelar</button>
       <button class="btn btn-primary" id="confirmOk">Confirmar</button>
@@ -528,15 +591,16 @@ footer{text-align:center; padding:40px 20px 60px; color:var(--text-dim); font-si
 (function(){
 "use strict";
 
-const STORAGE_KEY = "sat_tournament_state_v2";
+const STORAGE_KEY = "sat_tournament_state_v3";
 
 /* ---------------- State ---------------- */
 let state = {
-  config: null,       // {name, teamCount}
+  config: null,       // {name, teamCount, hasLowerBracket}
   teams: {},          // slot(1..teamCount) -> {name, color, logo}
   locked: false,
   winners: {},         // matchId -> team object (resolved)
   losers: {},          // matchId -> team object (resolved)
+  scores: {},          // matchId -> {a: number, b: number}
   history: [],
   theme: "dark"
 };
@@ -547,6 +611,17 @@ function loadState(){
     if(raw){
       const parsed = JSON.parse(raw);
       state = Object.assign(state, parsed);
+      if(state.config && state.config.hasLowerBracket === undefined){
+        state.config.hasLowerBracket = false;
+      }
+      if(!state.scores) state.scores = {};
+    } else {
+      const legacy = localStorage.getItem("sat_tournament_state_v2");
+      if(legacy){
+        const parsed = JSON.parse(legacy);
+        state = Object.assign(state, parsed);
+        if(state.config) state.config.hasLowerBracket = false;
+      }
     }
   }catch(e){ console.warn("Falha ao carregar estado", e); }
 }
@@ -582,10 +657,7 @@ document.getElementById("themeToggle").addEventListener("click", ()=>{
 /* ---------------- Bracket generation (works for any team count) ---------------- */
 function nextPow2(n){ let p=1; while(p<n) p*=2; return p; }
 
-// Builds a flat list of matches across all rounds for a given team count.
-// Round 1 pairs slots sequentially; the first `byes` matches get a BYE
-// opponent (auto-advance) so no BYE is ever paired against another BYE.
-function buildBracket(teamCount){
+function buildUpperBracket(teamCount){
   const P = nextPow2(teamCount);
   const byes = P - teamCount;
   const round1Count = P/2;
@@ -596,10 +668,10 @@ function buildBracket(teamCount){
     const id = "R1M" + (i+1);
     if(i < byes){
       const slot = slotCursor++;
-      round1.push({id, group:0, a:{type:"team",slot}, b:{type:"bye"}, isBye:true});
+      round1.push({id, bracket:"upper", group:0, a:{type:"team",slot}, b:{type:"bye"}, isBye:true});
     } else {
       const slotA = slotCursor++, slotB = slotCursor++;
-      round1.push({id, group:0, a:{type:"team",slot:slotA}, b:{type:"team",slot:slotB}, isBye:false});
+      round1.push({id, bracket:"upper", group:0, a:{type:"team",slot:slotA}, b:{type:"team",slot:slotB}, isBye:false});
     }
   }
   rounds.push(round1);
@@ -608,15 +680,110 @@ function buildBracket(teamCount){
     const cur = [];
     for(let i=0;i<prev.length/2;i++){
       const m1 = prev[i*2], m2 = prev[i*2+1];
-      cur.push({id:"R"+roundNum+"M"+(i+1), group:roundNum-1, a:{type:"winner",m:m1.id}, b:{type:"winner",m:m2.id}});
+      cur.push({id:"R"+roundNum+"M"+(i+1), bracket:"upper", group:roundNum-1, a:{type:"winner",m:m1.id}, b:{type:"winner",m:m2.id}, isBye:false});
     }
     rounds.push(cur);
     prev = cur; roundNum++;
   }
   return {rounds, byes, P};
 }
-function roundLabel(matchCount){
-  if(matchCount===1) return "Final";
+
+// Monta a chave inferior (lower) a partir da chave superior — double elimination padrão.
+function buildLowerBracket(upperRounds){
+  if(upperRounds.length < 2) return [];
+
+  const lowerRounds = [];
+  let lbRoundNum = 1;
+
+  const r1Losers = upperRounds[0].filter(m => !m.isBye);
+  const lr1 = [];
+  for(let i=0; i<r1Losers.length; i+=2){
+    if(i+1 < r1Losers.length){
+      lr1.push({
+        id:"LB_R"+lbRoundNum+"M"+(lr1.length+1), bracket:"lower", group:0,
+        a:{type:"loser",m:r1Losers[i].id}, b:{type:"loser",m:r1Losers[i+1].id}, isBye:false
+      });
+    } else {
+      lr1.push({
+        id:"LB_R"+lbRoundNum+"M"+(lr1.length+1), bracket:"lower", group:0,
+        a:{type:"loser",m:r1Losers[i].id}, b:{type:"bye"}, isBye:true
+      });
+    }
+  }
+  if(lr1.length) lowerRounds.push(lr1);
+  lbRoundNum++;
+
+  const numUpperRounds = upperRounds.length;
+  for(let u=1; u<numUpperRounds; u++){
+    const upperRound = upperRounds[u];
+    let prevLower = lowerRounds[lowerRounds.length-1] || [];
+
+    const dropRound = [];
+    let li = 0;
+    for(let i=0; i<upperRound.length && li<prevLower.length; i++, li++){
+      dropRound.push({
+        id:"LB_R"+lbRoundNum+"M"+(dropRound.length+1), bracket:"lower", group:lowerRounds.length,
+        a:{type:"winner",m:prevLower[li].id}, b:{type:"loser",m:upperRound[i].id}, isBye:false
+      });
+    }
+    for(let j=li; j<upperRound.length; j+=2){
+      if(j+1 < upperRound.length){
+        dropRound.push({
+          id:"LB_R"+lbRoundNum+"M"+(dropRound.length+1), bracket:"lower", group:lowerRounds.length,
+          a:{type:"loser",m:upperRound[j].id}, b:{type:"loser",m:upperRound[j+1].id}, isBye:false
+        });
+      }
+    }
+    dropRound.forEach(m => m.group = lowerRounds.length);
+    lowerRounds.push(dropRound);
+    lbRoundNum++;
+
+    if(u < numUpperRounds - 1 && dropRound.length > 1){
+      const consolRound = [];
+      for(let i=0; i<dropRound.length; i+=2){
+        if(i+1 < dropRound.length){
+          consolRound.push({
+            id:"LB_R"+lbRoundNum+"M"+(consolRound.length+1), bracket:"lower", group:lowerRounds.length,
+            a:{type:"winner",m:dropRound[i].id}, b:{type:"winner",m:dropRound[i+1].id}, isBye:false
+          });
+        } else {
+          consolRound.push({
+            id:"LB_R"+lbRoundNum+"M"+(consolRound.length+1), bracket:"lower", group:lowerRounds.length,
+            a:{type:"winner",m:dropRound[i].id}, b:{type:"bye"}, isBye:true
+          });
+        }
+      }
+      consolRound.forEach(m => m.group = lowerRounds.length);
+      lowerRounds.push(consolRound);
+      lbRoundNum++;
+    }
+  }
+  return lowerRounds;
+}
+
+function buildGrandFinal(upperRounds, lowerRounds){
+  if(!upperRounds.length || !lowerRounds.length) return null;
+  const upperFinal = upperRounds[upperRounds.length-1][0];
+  const lowerFinal = lowerRounds[lowerRounds.length-1][0];
+  return {
+    id:"GF", bracket:"grand", group:0,
+    a:{type:"winner",m:upperFinal.id}, b:{type:"winner",m:lowerFinal.id}, isBye:false
+  };
+}
+
+function buildBracket(teamCount, hasLowerBracket){
+  const upper = buildUpperBracket(teamCount);
+  if(!hasLowerBracket || teamCount < 4){
+    return {upperRounds:upper.rounds, lowerRounds:[], grandFinal:null, byes:upper.byes, P:upper.P, hasLower:false};
+  }
+  const lowerRounds = buildLowerBracket(upper.rounds);
+  const grandFinal = buildGrandFinal(upper.rounds, lowerRounds);
+  return {upperRounds:upper.rounds, lowerRounds, grandFinal, byes:upper.byes, P:upper.P, hasLower:!!grandFinal};
+}
+
+function roundLabel(matchCount, bracket){
+  if(bracket === "grand") return "Grande Final";
+  if(matchCount===1) return bracket==="lower" ? "Final Lower" : "Final";
   if(matchCount===2) return "Semifinal";
   if(matchCount===4) return "Quartas de Final";
   if(matchCount===8) return "Oitavas de Final";
@@ -625,14 +792,32 @@ function roundLabel(matchCount){
   return "Rodada de " + (matchCount*2);
 }
 
-let bracketData = {rounds:[], byes:0, P:0};
-let MATCHES = [];       // flat array, in play order
+let bracketData = {upperRounds:[], lowerRounds:[], grandFinal:null, byes:0, P:0, hasLower:false};
+let MATCHES = [];
 let matchIndex = {};
 
 function rebuildBracket(){
-  if(!state.config){ bracketData = {rounds:[], byes:0, P:0}; MATCHES = []; matchIndex = {}; return; }
-  bracketData = buildBracket(state.config.teamCount);
-  MATCHES = [].concat(...bracketData.rounds);
+  if(!state.config){
+    bracketData = {upperRounds:[], lowerRounds:[], grandFinal:null, byes:0, P:0, hasLower:false};
+    MATCHES = []; matchIndex = {}; return;
+  }
+  const hasLower = !!state.config.hasLowerBracket;
+  bracketData = buildBracket(state.config.teamCount, hasLower);
+
+  MATCHES = [];
+  const maxRounds = Math.max(bracketData.upperRounds.length, bracketData.lowerRounds.length);
+  for(let r=0; r<maxRounds; r++){
+    if(bracketData.upperRounds[r]) MATCHES.push(...bracketData.upperRounds[r]);
+    if(bracketData.lowerRounds[r]) MATCHES.push(...bracketData.lowerRounds[r]);
+  }
+  if(bracketData.upperRounds.length > maxRounds){
+    for(let r=maxRounds; r<bracketData.upperRounds.length; r++) MATCHES.push(...bracketData.upperRounds[r]);
+  }
+  if(bracketData.lowerRounds.length > maxRounds){
+    for(let r=maxRounds; r<bracketData.lowerRounds.length; r++) MATCHES.push(...bracketData.lowerRounds[r]);
+  }
+  if(bracketData.grandFinal) MATCHES.push(bracketData.grandFinal);
+
   matchIndex = {};
   MATCHES.forEach(m => matchIndex[m.id] = m);
 }
@@ -641,6 +826,12 @@ function resolveSource(src){
   if(!src) return null;
   if(src.type === "team") return state.teams[src.slot] || null;
   if(src.type === "winner") return state.winners[src.m] || null;
+  if(src.type === "loser"){
+    const def = matchIndex[src.m];
+    if(!def || def.isBye) return null;
+    if(!state.winners[src.m]) return null;
+    return state.losers[src.m] || null;
+  }
   if(src.type === "bye") return {name:"BYE", bye:true};
   return null;
 }
@@ -666,11 +857,14 @@ function autoResolveByes(){
   MATCHES.forEach(m=>{
     if(m.isBye && !state.winners[m.id]){
       const team = resolveSource(m.a);
-      if(team){
+      if(team && !team.bye){
         state.winners[m.id] = team;
         state.losers[m.id] = null;
+        const rounds = m.bracket==="lower" ? bracketData.lowerRounds : bracketData.upperRounds;
+        const roundMatches = rounds[m.group] || [];
+        const bracketTag = m.bracket==="lower" ? "Lower · " : m.bracket==="grand" ? "" : "";
         state.history.unshift({
-          matchId:m.id, label:roundLabel(bracketData.rounds[m.group].length),
+          matchId:m.id, label:bracketTag + roundLabel(roundMatches.length, m.bracket),
           winner:team.name, loser:"BYE — passagem direta",
           ts:new Date().toLocaleString("pt-BR")
         });
@@ -681,9 +875,39 @@ function autoResolveByes(){
   return changed;
 }
 
+function getChampionMatchId(){
+  if(bracketData.hasLower && bracketData.grandFinal) return bracketData.grandFinal.id;
+  const lastUpper = bracketData.upperRounds[bracketData.upperRounds.length-1];
+  return lastUpper && lastUpper[0] ? lastUpper[0].id : null;
+}
+
 /* ---------------- Setup modal (nome + quantidade) ---------------- */
 const setupModalOverlay = document.getElementById("setupModalOverlay");
 const countChips = document.getElementById("countChips");
+const lowerBracketToggle = document.getElementById("lowerBracketToggle");
+
+function refreshLowerToggle(count){
+  const canLower = count >= 4;
+  const activeChip = lowerBracketToggle.querySelector(".chip.active");
+  if(!canLower || (activeChip && activeChip.dataset.lower === "1" && !canLower)){
+    setLowerBracketChoice(false);
+  }
+  lowerBracketToggle.querySelectorAll(".chip").forEach(c=>{
+    const isLower = c.dataset.lower === "1";
+    c.style.opacity = (!canLower && isLower) ? "0.45" : "1";
+    c.style.pointerEvents = (!canLower && isLower) ? "none" : "";
+  });
+  document.getElementById("lowerHint").textContent = canLower
+    ? "Com tabela lower, quem perde na chave superior ganha uma segunda chance na chave inferior. A grande final decide o campeão."
+    : "Tabela lower disponível a partir de 4 equipes.";
+}
+
+function setLowerBracketChoice(hasLower){
+  lowerBracketToggle.querySelectorAll(".chip").forEach(c=>{
+    c.classList.toggle("active", (c.dataset.lower === "1") === hasLower);
+  });
+}
+
 function refreshByeHint(){
   const n = Math.max(2, Math.min(64, Number(document.getElementById("setupCountInput").value) || 2));
   const P = nextPow2(n);
@@ -693,6 +917,7 @@ function refreshByeHint(){
     : `${n} equipes → número perfeito, sem necessidade de BYE.`;
   document.getElementById("byeHint").textContent = hint;
   countChips.querySelectorAll(".chip").forEach(c=> c.classList.toggle("active", Number(c.dataset.count)===n));
+  refreshLowerToggle(n);
 }
 document.getElementById("setupCountInput").addEventListener("input", refreshByeHint);
 countChips.addEventListener("click", (e)=>{
@@ -701,13 +926,22 @@ countChips.addEventListener("click", (e)=>{
   document.getElementById("setupCountInput").value = chip.dataset.count;
   refreshByeHint();
 });
+lowerBracketToggle.addEventListener("click", (e)=>{
+  const chip = e.target.closest(".chip");
+  if(!chip) return;
+  const n = Number(document.getElementById("setupCountInput").value) || 2;
+  if(chip.dataset.lower === "1" && n < 4) return;
+  setLowerBracketChoice(chip.dataset.lower === "1");
+});
 function openSetupModal(){
   if(state.config){
     document.getElementById("setupNameInput").value = state.config.name;
     document.getElementById("setupCountInput").value = state.config.teamCount;
+    setLowerBracketChoice(!!state.config.hasLowerBracket);
   } else {
     document.getElementById("setupNameInput").value = "";
     document.getElementById("setupCountInput").value = 12;
+    setLowerBracketChoice(false);
   }
   refreshByeHint();
   setupModalOverlay.classList.add("open");
@@ -719,7 +953,7 @@ document.getElementById("heroCreateBtn").addEventListener("click", ()=>{
 });
 document.getElementById("configureBtn").addEventListener("click", ()=>{
   if(state.config && (Object.keys(state.teams).length>0 || state.locked)){
-    if(!confirm("Alterar o nome ou a quantidade de equipes vai resetar as equipes cadastradas e o progresso do torneio. Deseja continuar?")) return;
+    if(!confirm("Alterar as configurações do torneio vai resetar as equipes cadastradas e o progresso. Deseja continuar?")) return;
   }
   openSetupModal();
 });
@@ -728,17 +962,18 @@ setupModalOverlay.addEventListener("click", (e)=>{ if(e.target===setupModalOverl
 document.getElementById("setupSave").addEventListener("click", ()=>{
   const name = document.getElementById("setupNameInput").value.trim();
   let count = Number(document.getElementById("setupCountInput").value);
+  const hasLowerBracket = document.querySelector("#lowerBracketToggle .chip[data-lower='1']").classList.contains("active") && count >= 4;
   if(!name){ toast("Informe o nome do torneio", "danger"); return; }
   if(!count || count<2) count = 2;
   if(count>64) count = 64;
-  state.config = {name, teamCount:count};
-  state.teams = {}; state.locked = false; state.winners = {}; state.losers = {}; state.history = [];
+  state.config = {name, teamCount:count, hasLowerBracket};
+  state.teams = {}; state.locked = false; clearMatchProgress();
   rebuildBracket();
   saveState();
   setupModalOverlay.classList.remove("open");
   document.title = name + " — Sudden Attack Tournament";
   renderAll();
-  toast("Torneio configurado! Cadastre as equipes.", "success");
+  toast(hasLowerBracket ? "Torneio com tabela lower configurado!" : "Torneio configurado! Cadastre as equipes.", "success");
 });
 
 /* ---------------- Team helpers ---------------- */
@@ -769,9 +1004,12 @@ function renderBanner(){
     return;
   }
   nameEl.textContent = state.config.name;
-  metaEl.textContent = `${state.config.teamCount} equipes · ${bracketData.byes} vaga(s) BYE · ${state.locked ? "torneio em andamento" : "cadastro aberto"}`;
+  const formatLabel = state.config.hasLowerBracket ? "double elimination (upper + lower)" : "eliminação simples";
+  metaEl.textContent = `${state.config.teamCount} equipes · ${bracketData.byes} vaga(s) BYE · ${formatLabel} · ${state.locked ? "torneio em andamento" : "cadastro aberto"}`;
   const playing = state.config.teamCount - bracketData.byes;
-  descEl.textContent = `${state.config.teamCount} vagas · ${bracketData.byes} classificadas via BYE · ${playing} disputam a primeira rodada`;
+  descEl.textContent = state.config.hasLowerBracket
+    ? `${state.config.teamCount} vagas · ${playing} disputam a 1ª rodada · perdedores da upper caem na lower`
+    : `${state.config.teamCount} vagas · ${bracketData.byes} classificadas via BYE · ${playing} disputam a primeira rodada`;
 }
 
 /* ---------------- Rendering: Team grid ---------------- */
@@ -850,14 +1088,18 @@ searchInput.addEventListener("input", ()=>{
 function updateStartButton(){
   const startBtn = document.getElementById("startBtn");
   const note = document.getElementById("startNote");
+  const reshufflePre = document.getElementById("reshuffleBtnPre");
   if(!state.config){
     startBtn.disabled = true;
     startBtn.textContent = "🏆 Iniciar Torneio";
     note.textContent = "Configure o torneio para começar.";
+    if(reshufflePre) reshufflePre.style.display = "none";
     return;
   }
   const filled = Object.keys(state.teams).length;
   const teamCount = state.config.teamCount;
+  const allFilled = filled >= teamCount;
+  if(reshufflePre) reshufflePre.style.display = allFilled && !state.locked ? "inline-flex" : "none";
   if(state.locked){
     startBtn.disabled = true;
     startBtn.textContent = "✅ Torneio em andamento";
@@ -903,6 +1145,53 @@ document.getElementById("teamModalSave").addEventListener("click", ()=>{
 });
 
 /* ---------------- Start tournament ---------------- */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function hasBracketProgress(){
+  return Object.keys(state.winners).some(id=>{
+    const def = matchIndex[id];
+    return def && !def.isBye;
+  });
+}
+
+function shuffleBracket(){
+  if(!state.config) return;
+  const teamCount = state.config.teamCount;
+  const teamList = [];
+  for(let slot=1; slot<=teamCount; slot++){
+    if(state.teams[slot]) teamList.push(state.teams[slot]);
+  }
+  if(teamList.length < teamCount){
+    toast("Cadastre todas as equipes antes de sortear a tabela.", "warn");
+    return;
+  }
+  if(state.locked && hasBracketProgress()){
+    if(!confirm("Sortear novamente vai zerar todos os resultados das partidas. Deseja continuar?")) return;
+  }
+  const shuffled = shuffleArray(teamList);
+  const newTeams = {};
+  for(let slot=1; slot<=teamCount; slot++) newTeams[slot] = shuffled[slot-1];
+  state.teams = newTeams;
+  if(state.locked){
+    clearMatchProgress();
+    autoResolveByes();
+    document.getElementById("championOverlay").classList.remove("open");
+  }
+  saveState();
+  renderAll();
+  toast("Ordem da tabela sorteada novamente!", "success");
+}
+
+document.getElementById("reshuffleBtn").addEventListener("click", shuffleBracket);
+document.getElementById("reshuffleBtnPre").addEventListener("click", shuffleBracket);
+
 document.getElementById("startBtn").addEventListener("click", ()=>{
   if(!state.config || Object.keys(state.teams).length < state.config.teamCount) return;
   state.locked = true;
@@ -915,7 +1204,13 @@ document.getElementById("startBtn").addEventListener("click", ()=>{
 
 /* ---------------- Reset ---------------- */
 function resetProgressKeepConfig(){
-  state.teams = {}; state.locked = false; state.winners = {}; state.losers = {}; state.history = [];
+  state.teams = {}; state.locked = false; clearMatchProgress();
+}
+function clearMatchProgress(){
+  state.winners = {};
+  state.losers = {};
+  state.scores = {};
+  state.history = [];
 }
 document.getElementById("resetBtn").addEventListener("click", ()=>{
   if(!confirm("Tem certeza que deseja resetar o torneio? Todos os dados serão apagados.")) return;
@@ -933,10 +1228,59 @@ document.getElementById("newTournamentBtn").addEventListener("click", ()=>{
 
 /* ---------------- Bracket rendering ---------------- */
 const bracketScroll = document.getElementById("bracketScroll");
+const upperBracketScroll = document.getElementById("upperBracketScroll");
+const lowerBracketScroll = document.getElementById("lowerBracketScroll");
+const grandFinalScroll = document.getElementById("grandFinalScroll");
+
+function renderMatchColumn(roundMatches, idx, rounds, bracket, nextId){
+  const isFinalCol = idx === rounds.length - 1;
+  const label = roundLabel(roundMatches.length, bracket);
+  const titleCls = bracket==="lower" ? "lower-title" : bracket==="grand" ? "final-title" : isFinalCol ? "final-title" : "upper-title";
+  const colEl = document.createElement("div");
+  colEl.className = "bracket-col" + (bracket==="grand" ? " grand-final-col" : "");
+  colEl.innerHTML = `<div class="col-title ${titleCls}">${label}</div>`;
+
+  roundMatches.forEach(m=>{
+    const {a,b} = getTeams(m.id);
+    const decided = isDecided(m.id);
+    const playable = isPlayable(m.id);
+    const winner = state.winners[m.id];
+    const isGrandFinal = m.bracket === "grand";
+    const isUpperFinal = bracket==="upper" && isFinalCol && !bracketData.hasLower;
+
+    const matchEl = document.createElement("div");
+    matchEl.className = "match" + ((a&&b)?" ready":"") + (playable?" playable":"") + (decided?" done":"") + (m.id===nextId?" next-up":"") + (m.isBye?" bye-match":"");
+
+    const scoreData = state.scores[m.id];
+    const scoreBadge = decided && scoreData ? ` · <b>${scoreData.a} × ${scoreData.b}</b>` : "";
+
+    matchEl.innerHTML = `
+      <div class="match-label">${label} · ${m.id}${scoreBadge}</div>
+      ${renderTeamRow(m.id,"a",a,winner)}
+      <div class="vs-divider"></div>
+      ${renderTeamRow(m.id,"b",b,winner)}
+      ${(isGrandFinal || isUpperFinal) && decided ? `<div class="champion-strip">🏆 Campeão: ${escapeHtml(winner.name)}</div>` : ""}
+    `;
+    colEl.appendChild(matchEl);
+  });
+  return colEl;
+}
+
+function fillBracketScroll(container, rounds, bracket, nextId){
+  container.innerHTML = "";
+  rounds.forEach((roundMatches, idx)=>{
+    container.appendChild(renderMatchColumn(roundMatches, idx, rounds, bracket, nextId));
+  });
+}
 
 function renderBracket(){
   const bracketSection = document.getElementById("bracketSection");
   const historySection = document.getElementById("historySection");
+  const upperZone = document.getElementById("upperBracketZone");
+  const lowerZone = document.getElementById("lowerBracketZone");
+  const grandZone = document.getElementById("grandFinalZone");
+  const bracketDesc = document.getElementById("bracketSectionDesc");
+
   if(!state.locked || !state.config){
     bracketSection.style.display = "none";
     historySection.style.display = "none";
@@ -945,49 +1289,44 @@ function renderBracket(){
   bracketSection.style.display = "block";
   historySection.style.display = state.history.length ? "block" : "none";
 
+  const reshuffleBtn = document.getElementById("reshuffleBtn");
+  reshuffleBtn.style.display = Object.keys(state.teams).length >= state.config.teamCount ? "inline-flex" : "none";
+
   const nextId = nextPlayableMatch();
-  bracketScroll.innerHTML = "";
+  const hasLower = bracketData.hasLower;
 
-  bracketData.rounds.forEach((roundMatches, idx)=>{
-    const isFinal = idx === bracketData.rounds.length-1;
-    const label = roundLabel(roundMatches.length);
-    const colEl = document.createElement("div");
-    colEl.className = "bracket-col";
-    colEl.innerHTML = `<div class="col-title ${isFinal?'final-title':''}">${label}</div>`;
+  bracketDesc.textContent = hasLower
+    ? "Chave superior e inferior — clique no vencedor, informe o placar e confirme. O campeão sai da grande final."
+    : "Clique no time vencedor, informe o placar e confirme o resultado da partida";
 
-    roundMatches.forEach(m=>{
-      const {a,b} = getTeams(m.id);
-      const decided = isDecided(m.id);
-      const playable = isPlayable(m.id);
-      const winner = state.winners[m.id];
+  bracketScroll.style.display = hasLower ? "none" : "flex";
+  upperZone.style.display = hasLower ? "block" : "none";
+  lowerZone.style.display = hasLower ? "block" : "none";
+  grandZone.style.display = hasLower && bracketData.grandFinal ? "block" : "none";
 
-      const matchEl = document.createElement("div");
-      matchEl.className = "match" + ((a&&b)?" ready":"") + (playable?" playable":"") + (decided?" done":"") + (m.id===nextId?" next-up":"") + (m.isBye?" bye-match":"");
-
-      matchEl.innerHTML = `
-        <div class="match-label">${label} · ${m.id}</div>
-        ${renderTeamRow(m.id,"a",a,winner)}
-        <div class="vs-divider"></div>
-        ${renderTeamRow(m.id,"b",b,winner)}
-        ${isFinal&&decided?`<div class="champion-strip">🏆 Campeão: ${escapeHtml(winner.name)}</div>`:""}
-      `;
-      colEl.appendChild(matchEl);
-    });
-    bracketScroll.appendChild(colEl);
-  });
-
-  bracketScroll.querySelectorAll("[data-pick]").forEach(row=>{
-    row.addEventListener("click", ()=>{
-      const [matchId, side] = row.dataset.pick.split("|");
-      askConfirmWinner(matchId, side);
-    });
-  });
+  if(hasLower){
+    fillBracketScroll(upperBracketScroll, bracketData.upperRounds, "upper", nextId);
+    fillBracketScroll(lowerBracketScroll, bracketData.lowerRounds, "lower", nextId);
+    grandFinalScroll.innerHTML = "";
+    if(bracketData.grandFinal){
+      const col = renderMatchColumn([bracketData.grandFinal], 0, [bracketData.grandFinal], "grand", nextId);
+      grandFinalScroll.appendChild(col);
+    }
+    attachPickHandlers(upperBracketScroll);
+    attachPickHandlers(lowerBracketScroll);
+    attachPickHandlers(grandFinalScroll);
+  } else {
+    fillBracketScroll(bracketScroll, bracketData.upperRounds, "upper", nextId);
+    attachPickHandlers(bracketScroll);
+  }
 
   const nextLabel = document.getElementById("nextMatchLabel");
-  const finalId = MATCHES.length ? MATCHES[MATCHES.length-1].id : null;
+  const championMatchId = getChampionMatchId();
   if(nextId){
-    nextLabel.innerHTML = `Próxima: <b>${matchIndex[nextId].id}</b>`;
-  } else if(finalId && state.winners[finalId]){
+    const def = matchIndex[nextId];
+    const zone = def.bracket==="lower" ? "Lower" : def.bracket==="grand" ? "Grande Final" : "Upper";
+    nextLabel.innerHTML = `Próxima: <b>${def.id}</b> <span style="color:var(--text-dim)">(${zone})</span>`;
+  } else if(championMatchId && state.winners[championMatchId]){
     nextLabel.innerHTML = `<b style="color:var(--yellow)">Torneio finalizado 🏆</b>`;
   } else {
     nextLabel.innerHTML = "";
@@ -995,6 +1334,15 @@ function renderBracket(){
 
   renderHistory();
   updateProgress();
+}
+
+function attachPickHandlers(container){
+  container.querySelectorAll("[data-pick]").forEach(row=>{
+    row.addEventListener("click", ()=>{
+      const [matchId, side] = row.dataset.pick.split("|");
+      askConfirmWinner(matchId, side);
+    });
+  });
 }
 
 function renderTeamRow(matchId, side, team, winnerTeam){
@@ -1008,9 +1356,13 @@ function renderTeamRow(matchId, side, team, winnerTeam){
   const isWinner = decided && sameTeam(team, winnerTeam);
   const cls = decided ? (isWinner ? "winner" : "loser") : "clickable";
   const clickable = !decided;
+  const scoreData = state.scores[matchId];
+  const scoreVal = decided && scoreData ? (side==="a" ? scoreData.a : scoreData.b) : null;
+  const scoreHtml = scoreVal !== null && scoreVal !== undefined ? `<div class="row-score">${scoreVal}</div>` : "";
   return `<div class="team-row ${cls}" ${clickable?`data-pick="${matchId}|${side}"`:""}>
       <div class="row-avatar" style="${avatarStyle(team)}">${team.logo?"":initials(team.name)}</div>
       <div class="row-name">${escapeHtml(team.name)}</div>
+      ${scoreHtml}
     </div>`;
 }
 function sameTeam(t1,t2){
@@ -1026,8 +1378,15 @@ function askConfirmWinner(matchId, side){
   const team = side==="a" ? a : b;
   if(!team || team.bye) return;
   pendingPick = {matchId, side};
-  document.getElementById("confirmText").innerHTML = `Deseja realmente declarar <b>${escapeHtml(team.name)}</b> como vencedor?`;
+  document.getElementById("confirmText").innerHTML = `Declare <b>${escapeHtml(team.name)}</b> como vencedor e informe o placar:`;
+  document.getElementById("scoreLabelA").textContent = a && !a.bye ? a.name : "Equipe A";
+  document.getElementById("scoreLabelB").textContent = b && !b.bye ? b.name : "Equipe B";
+  const scoreA = document.getElementById("scoreInputA");
+  const scoreB = document.getElementById("scoreInputB");
+  scoreA.value = side==="a" ? "1" : "0";
+  scoreB.value = side==="b" ? "1" : "0";
   confirmModalOverlay.classList.add("open");
+  setTimeout(()=> (side==="a" ? scoreA : scoreB).focus(), 150);
 }
 document.getElementById("confirmCancel").addEventListener("click", ()=>{
   confirmModalOverlay.classList.remove("open"); pendingPick = null;
@@ -1039,23 +1398,40 @@ document.getElementById("confirmOk").addEventListener("click", ()=>{
   const {a,b} = getTeams(matchId);
   const winner = side==="a" ? a : b;
   const loser = side==="a" ? b : a;
-  const roundIdx = matchIndex[matchId].group;
+  const scoreA = Math.max(0, parseInt(document.getElementById("scoreInputA").value, 10) || 0);
+  const scoreB = Math.max(0, parseInt(document.getElementById("scoreInputB").value, 10) || 0);
+  const winnerScore = side==="a" ? scoreA : scoreB;
+  const loserScore = side==="a" ? scoreB : scoreA;
+  if(winnerScore <= loserScore){
+    toast("O placar do vencedor deve ser maior que o do perdedor.", "danger");
+    return;
+  }
+  const def = matchIndex[matchId];
+  const rounds = def.bracket==="lower" ? bracketData.lowerRounds : def.bracket==="grand" ? [[def]] : bracketData.upperRounds;
+  const roundMatches = def.bracket==="grand" ? [def] : (rounds[def.group] || []);
+  const bracketTag = def.bracket==="lower" ? "Lower · " : def.bracket==="grand" ? "Grande Final · " : "";
+  const scoreLabel = scoreA + " × " + scoreB;
   state.winners[matchId] = winner;
-  state.losers[matchId] = loser;
+  state.losers[matchId] = loser && !loser.bye ? loser : null;
+  state.scores[matchId] = {a: scoreA, b: scoreB};
   state.history.unshift({
-    matchId, label: roundLabel(bracketData.rounds[roundIdx].length),
-    winner: winner.name, loser: loser ? loser.name : "—",
+    matchId, label:bracketTag + roundLabel(roundMatches.length, def.bracket),
+    winner: winner.name, loser: loser && !loser.bye ? loser.name : "—",
+    score: scoreLabel,
     ts: new Date().toLocaleString("pt-BR")
   });
   saveState();
   confirmModalOverlay.classList.remove("open");
   pendingPick = null;
 
-  const isFinal = matchId === MATCHES[MATCHES.length-1].id;
+  autoResolveByes();
+  const championMatchId = getChampionMatchId();
+  const isChampionMatch = matchId === championMatchId;
+  saveState();
   renderAll();
   toast(`${winner.name} venceu!`, "success");
 
-  if(isFinal){
+  if(isChampionMatch){
     setTimeout(()=> showChampion(winner), 400);
   }
 });
@@ -1063,11 +1439,14 @@ document.getElementById("confirmOk").addEventListener("click", ()=>{
 /* ---------------- History ---------------- */
 function renderHistory(){
   const list = document.getElementById("historyList");
-  list.innerHTML = state.history.map(h=>`
+  list.innerHTML = state.history.map(h=>{
+    const scoreText = h.score ? ` <span style="color:var(--text-dim)">(${escapeHtml(h.score)})</span>` : "";
+    return `
     <div class="history-item">
-      <div><b>${escapeHtml(h.label)}</b> — ${escapeHtml(h.winner)} venceu ${escapeHtml(h.loser)}</div>
+      <div><b>${escapeHtml(h.label)}</b> — ${escapeHtml(h.winner)} venceu ${escapeHtml(h.loser)}${scoreText}</div>
       <span>${h.ts}</span>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 
 /* ---------------- Progress ---------------- */
